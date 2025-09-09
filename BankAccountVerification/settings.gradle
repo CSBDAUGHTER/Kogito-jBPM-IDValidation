@@ -1,0 +1,35 @@
+// Plugin Management
+pluginManagement {
+    repositories {
+        gradlePluginPortal()
+        mavenCentral()
+        maven {
+            url 'https://repository.jboss.org/nexus/content/repositories/releases'
+        }
+    }
+    
+    plugins {
+        id 'org.springframework.boot' version '3.2.0'
+        id 'io.spring.dependency-management' version '1.1.4'
+    }
+}
+
+rootProject.name = 'bank-account-verification'
+
+// Dependency Resolution Management
+dependencyResolutionManagement {
+    repositoriesMode.set(RepositoriesMode.PREFER_SETTINGS)
+    repositories {
+        mavenCentral()
+        maven {
+            url 'https://repository.jboss.org/nexus/content/repositories/releases'
+        }
+    }
+}
+
+// Build Configuration
+gradle.settingsEvaluated {
+    println "Building ${rootProject.name}"
+    println "Java version: ${System.getProperty('java.version')}"
+    println "Gradle version: ${gradle.gradleVersion}"
+}

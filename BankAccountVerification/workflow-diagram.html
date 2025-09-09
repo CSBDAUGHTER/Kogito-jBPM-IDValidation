@@ -1,0 +1,585 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Bank Account Verification Workflow</title>
+    <style>
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            margin: 0;
+            padding: 20px;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+        }
+        
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            background: white;
+            border-radius: 15px;
+            box-shadow: 0 20px 40px rgba(0,0,0,0.1);
+            overflow: hidden;
+        }
+        
+        .header {
+            background: linear-gradient(135deg, #2c3e50 0%, #3498db 100%);
+            color: white;
+            padding: 30px;
+            text-align: center;
+        }
+        
+        .header h1 {
+            margin: 0;
+            font-size: 2.5em;
+            font-weight: 300;
+        }
+        
+        .header p {
+            margin: 10px 0 0 0;
+            font-size: 1.2em;
+            opacity: 0.9;
+        }
+        
+        .workflow-container {
+            padding: 40px;
+            background: #f8f9fa;
+        }
+        
+        .workflow-diagram {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 30px;
+        }
+        
+        .workflow-step {
+            background: white;
+            border-radius: 12px;
+            padding: 25px;
+            box-shadow: 0 8px 25px rgba(0,0,0,0.1);
+            border-left: 5px solid #3498db;
+            transition: all 0.3s ease;
+            cursor: pointer;
+            position: relative;
+            min-width: 300px;
+            text-align: center;
+        }
+        
+        .workflow-step:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 15px 35px rgba(0,0,0,0.15);
+        }
+        
+        .workflow-step.start {
+            border-left-color: #27ae60;
+            background: linear-gradient(135deg, #27ae60 0%, #2ecc71 100%);
+            color: white;
+        }
+        
+        .workflow-step.end {
+            border-left-color: #e74c3c;
+            background: linear-gradient(135deg, #e74c3c 0%, #c0392b 100%);
+            color: white;
+        }
+        
+        .workflow-step.decision {
+            border-left-color: #f39c12;
+            background: linear-gradient(135deg, #f39c12 0%, #e67e22 100%);
+            color: white;
+            border-radius: 50px;
+            min-width: 200px;
+        }
+        
+        .workflow-step.service {
+            border-left-color: #9b59b6;
+            background: linear-gradient(135deg, #9b59b6 0%, #8e44ad 100%);
+            color: white;
+        }
+        
+        .workflow-step h3 {
+            margin: 0 0 15px 0;
+            font-size: 1.4em;
+            font-weight: 600;
+        }
+        
+        .workflow-step p {
+            margin: 8px 0;
+            font-size: 0.95em;
+            opacity: 0.9;
+        }
+        
+        .arrow {
+            font-size: 2em;
+            color: #3498db;
+            margin: 10px 0;
+        }
+        
+        .decision-branches {
+            display: flex;
+            justify-content: space-around;
+            margin: 20px 0;
+            gap: 20px;
+        }
+        
+        .branch {
+            background: white;
+            border-radius: 8px;
+            padding: 15px;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.1);
+            border: 2px solid #ecf0f1;
+            transition: all 0.3s ease;
+            cursor: pointer;
+        }
+        
+        .branch:hover {
+            border-color: #3498db;
+            transform: translateY(-2px);
+        }
+        
+        .branch.success {
+            border-color: #27ae60;
+            background: #d5f4e6;
+        }
+        
+        .branch.failure {
+            border-color: #e74c3c;
+            background: #fadbd8;
+        }
+        
+        .branch h4 {
+            margin: 0 0 10px 0;
+            color: #2c3e50;
+            font-size: 1.1em;
+        }
+        
+        .branch p {
+            margin: 5px 0;
+            font-size: 0.9em;
+            color: #7f8c8d;
+        }
+        
+        .data-flow {
+            background: #ecf0f1;
+            border-radius: 8px;
+            padding: 20px;
+            margin: 30px 0;
+        }
+        
+        .data-flow h3 {
+            margin: 0 0 15px 0;
+            color: #2c3e50;
+        }
+        
+        .data-item {
+            background: white;
+            border-radius: 6px;
+            padding: 12px;
+            margin: 8px 0;
+            border-left: 3px solid #3498db;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        
+        .data-item input {
+            border: 1px solid #bdc3c7;
+            border-radius: 4px;
+            padding: 8px;
+            width: 200px;
+        }
+        
+        .data-item output {
+            border: 1px solid #27ae60;
+            border-radius: 4px;
+            padding: 8px;
+            width: 200px;
+            background: #d5f4e6;
+        }
+        
+        .external-services {
+            background: #34495e;
+            color: white;
+            border-radius: 8px;
+            padding: 20px;
+            margin: 30px 0;
+        }
+        
+        .external-services h3 {
+            margin: 0 0 15px 0;
+        }
+        
+        .service-item {
+            background: rgba(255,255,255,0.1);
+            border-radius: 6px;
+            padding: 12px;
+            margin: 8px 0;
+            border-left: 3px solid #3498db;
+        }
+        
+        .controls {
+            text-align: center;
+            margin: 30px 0;
+        }
+        
+        .btn {
+            background: #3498db;
+            color: white;
+            border: none;
+            padding: 12px 25px;
+            border-radius: 6px;
+            cursor: pointer;
+            font-size: 1em;
+            margin: 0 10px;
+            transition: all 0.3s ease;
+        }
+        
+        .btn:hover {
+            background: #2980b9;
+            transform: translateY(-2px);
+        }
+        
+        .btn.success {
+            background: #27ae60;
+        }
+        
+        .btn.danger {
+            background: #e74c3c;
+        }
+        
+        .status-indicator {
+            position: absolute;
+            top: 10px;
+            right: 10px;
+            width: 12px;
+            height: 12px;
+            border-radius: 50%;
+            background: #95a5a6;
+        }
+        
+        .status-indicator.active {
+            background: #27ae60;
+            animation: pulse 2s infinite;
+        }
+        
+        .status-indicator.completed {
+            background: #27ae60;
+        }
+        
+        .status-indicator.failed {
+            background: #e74c3c;
+        }
+        
+        @keyframes pulse {
+            0% { opacity: 1; }
+            50% { opacity: 0.5; }
+            100% { opacity: 1; }
+        }
+        
+        .workflow-legend {
+            background: white;
+            border-radius: 8px;
+            padding: 20px;
+            margin: 20px 0;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.1);
+        }
+        
+        .legend-item {
+            display: flex;
+            align-items: center;
+            margin: 10px 0;
+        }
+        
+        .legend-color {
+            width: 20px;
+            height: 20px;
+            border-radius: 4px;
+            margin-right: 15px;
+        }
+        
+        .legend-color.start { background: #27ae60; }
+        .legend-color.service { background: #9b59b6; }
+        .legend-color.decision { background: #f39c12; }
+        .legend-color.end { background: #e74c3c; }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>🏦 Bank Account Verification Workflow</h1>
+            <p>Automated Account Opening Process with Risk Assessment</p>
+        </div>
+        
+        <div class="workflow-container">
+            <div class="workflow-legend">
+                <h3>Workflow Legend</h3>
+                <div class="legend-item">
+                    <div class="legend-color start"></div>
+                    <span>Start Event</span>
+                </div>
+                <div class="legend-item">
+                    <div class="legend-color service"></div>
+                    <span>Service Task</span>
+                </div>
+                <div class="legend-item">
+                    <div class="legend-color decision"></div>
+                    <span>Decision Gateway</span>
+                </div>
+                <div class="legend-item">
+                    <div class="legend-color end"></div>
+                    <span>End Event</span>
+                </div>
+            </div>
+            
+            <div class="workflow-diagram">
+                <!-- Start Event -->
+                <div class="workflow-step start" onclick="toggleStatus(this)">
+                    <div class="status-indicator"></div>
+                    <h3>🚀 Start Account Verification</h3>
+                    <p>Account verification request received</p>
+                    <p><strong>Input:</strong> AccountVerificationRequest</p>
+                </div>
+                
+                <div class="arrow">⬇️</div>
+                
+                <!-- Credit Check Service -->
+                <div class="workflow-step service" onclick="toggleStatus(this)">
+                    <div class="status-indicator"></div>
+                    <h3>💳 Perform Credit Check</h3>
+                    <p>Validate customer's creditworthiness</p>
+                    <p><strong>Input:</strong> Account Request</p>
+                    <p><strong>Output:</strong> Credit Check Response</p>
+                    <p><strong>Service:</strong> Credit Bureau API</p>
+                </div>
+                
+                <div class="arrow">⬇️</div>
+                
+                <!-- Credit Check Decision -->
+                <div class="workflow-step decision" onclick="toggleStatus(this)">
+                    <div class="status-indicator"></div>
+                    <h3>❓ Credit Check Passed?</h3>
+                    <p>Decision: creditCheckResponse.approved == true</p>
+                </div>
+                
+                <div class="decision-branches">
+                    <div class="branch success" onclick="showBranch(this)">
+                        <h4>✅ YES - Credit Approved</h4>
+                        <p>Continue to KYC Verification</p>
+                    </div>
+                    <div class="branch failure" onclick="showBranch(this)">
+                        <h4>❌ NO - Credit Rejected</h4>
+                        <p>Account Rejected</p>
+                        <p><strong>Reason:</strong> Credit Check Failed</p>
+                    </div>
+                </div>
+                
+                <div class="arrow">⬇️</div>
+                
+                <!-- KYC Verification Service -->
+                <div class="workflow-step service" onclick="toggleStatus(this)">
+                    <div class="status-indicator"></div>
+                    <h3>🆔 Perform KYC Verification</h3>
+                    <p>Know Your Customer verification</p>
+                    <p><strong>Input:</strong> Account Request</p>
+                    <p><strong>Output:</strong> KYC Response</p>
+                    <p><strong>Service:</strong> KYC Service API</p>
+                </div>
+                
+                <div class="arrow">⬇️</div>
+                
+                <!-- KYC Decision -->
+                <div class="workflow-step decision" onclick="toggleStatus(this)">
+                    <div class="status-indicator"></div>
+                    <h3>❓ KYC Verification Passed?</h3>
+                    <p>Decision: kycResponse.verified == true</p>
+                </div>
+                
+                <div class="decision-branches">
+                    <div class="branch success" onclick="showBranch(this)">
+                        <h4>✅ YES - KYC Verified</h4>
+                        <p>Continue to Fraud Check</p>
+                    </div>
+                    <div class="branch failure" onclick="showBranch(this)">
+                        <h4>❌ NO - KYC Failed</h4>
+                        <p>Account Rejected</p>
+                        <p><strong>Reason:</strong> KYC Verification Failed</p>
+                    </div>
+                </div>
+                
+                <div class="arrow">⬇️</div>
+                
+                <!-- Fraud Check Service -->
+                <div class="workflow-step service" onclick="toggleStatus(this)">
+                    <div class="status-indicator"></div>
+                    <h3>🛡️ Perform Fraud Check</h3>
+                    <p>Anti-fraud validation</p>
+                    <p><strong>Input:</strong> Account Request</p>
+                    <p><strong>Output:</strong> Fraud Check Response</p>
+                    <p><strong>Service:</strong> Fraud Detection API</p>
+                </div>
+                
+                <div class="arrow">⬇️</div>
+                
+                <!-- Fraud Check Decision -->
+                <div class="workflow-step decision" onclick="toggleStatus(this)">
+                    <div class="status-indicator"></div>
+                    <h3>❓ Fraud Check Passed?</h3>
+                    <p>Decision: fraudCheckResponse.clean == true</p>
+                </div>
+                
+                <div class="decision-branches">
+                    <div class="branch success" onclick="showBranch(this)">
+                        <h4>✅ YES - Fraud Check Passed</h4>
+                        <p>Generate Account Approval</p>
+                    </div>
+                    <div class="branch failure" onclick="showBranch(this)">
+                        <h4>❌ NO - Fraud Detected</h4>
+                        <p>Account Rejected</p>
+                        <p><strong>Reason:</strong> Fraud Check Failed</p>
+                    </div>
+                </div>
+                
+                <div class="arrow">⬇️</div>
+                
+                <!-- Account Approval Service -->
+                <div class="workflow-step service" onclick="toggleStatus(this)">
+                    <div class="status-indicator"></div>
+                    <h3>✅ Generate Account Approval</h3>
+                    <p>Create account details and approval</p>
+                    <p><strong>Output:</strong> Account Approval Response</p>
+                    <p><strong>Details:</strong> Account Number, Routing Number</p>
+                </div>
+                
+                <div class="arrow">⬇️</div>
+                
+                <!-- Success End Event -->
+                <div class="workflow-step end" onclick="toggleStatus(this)">
+                    <div class="status-indicator"></div>
+                    <h3>🎉 Account Approved</h3>
+                    <p>Account successfully created</p>
+                    <p><strong>Status:</strong> APPROVED</p>
+                    <p><strong>Result:</strong> Account details generated</p>
+                </div>
+            </div>
+            
+            <div class="data-flow">
+                <h3>📊 Data Flow</h3>
+                <div class="data-item">
+                    <span><strong>Input:</strong></span>
+                    <input type="text" value="AccountVerificationRequest" readonly>
+                </div>
+                <div class="data-item">
+                    <span><strong>Intermediate Data:</strong></span>
+                    <output>CreditCheckResponse, KYCResponse, FraudCheckResponse</output>
+                </div>
+                <div class="data-item">
+                    <span><strong>Final Output:</strong></span>
+                    <output>AccountApprovalResponse</output>
+                </div>
+            </div>
+            
+            <div class="external-services">
+                <h3>🌐 External Services</h3>
+                <div class="service-item">
+                    <strong>Credit Bureau API</strong> - Credit check service
+                </div>
+                <div class="service-item">
+                    <strong>KYC Service API</strong> - Identity verification
+                </div>
+                <div class="service-item">
+                    <strong>Fraud Detection API</strong> - Anti-fraud validation
+                </div>
+            </div>
+            
+            <div class="controls">
+                <button class="btn" onclick="startWorkflow()">🚀 Start Workflow</button>
+                <button class="btn success" onclick="resetWorkflow()">🔄 Reset</button>
+                <button class="btn danger" onclick="simulateFailure()">⚠️ Simulate Failure</button>
+            </div>
+        </div>
+    </div>
+    
+    <script>
+        let currentStep = 0;
+        const steps = document.querySelectorAll('.workflow-step');
+        
+        function toggleStatus(element) {
+            const indicator = element.querySelector('.status-indicator');
+            if (indicator.classList.contains('active')) {
+                indicator.classList.remove('active');
+                indicator.classList.add('completed');
+            } else if (indicator.classList.contains('completed')) {
+                indicator.classList.remove('completed');
+            } else {
+                indicator.classList.add('active');
+            }
+        }
+        
+        function showBranch(element) {
+            element.style.transform = 'scale(1.05)';
+            setTimeout(() => {
+                element.style.transform = 'scale(1)';
+            }, 200);
+        }
+        
+        function startWorkflow() {
+            resetWorkflow();
+            currentStep = 0;
+            animateWorkflow();
+        }
+        
+        function resetWorkflow() {
+            steps.forEach(step => {
+                const indicator = step.querySelector('.status-indicator');
+                indicator.className = 'status-indicator';
+            });
+            currentStep = 0;
+        }
+        
+        function simulateFailure() {
+            resetWorkflow();
+            // Simulate failure at credit check
+            const creditCheckStep = steps[1];
+            const creditDecision = steps[2];
+            const failureBranch = creditDecision.nextElementSibling.querySelector('.branch.failure');
+            
+            setTimeout(() => {
+                const indicator = creditCheckStep.querySelector('.status-indicator');
+                indicator.classList.add('completed');
+            }, 500);
+            
+            setTimeout(() => {
+                const indicator = creditDecision.querySelector('.status-indicator');
+                indicator.classList.add('active');
+            }, 1000);
+            
+            setTimeout(() => {
+                failureBranch.style.transform = 'scale(1.1)';
+                failureBranch.style.borderColor = '#e74c3c';
+                failureBranch.style.backgroundColor = '#fadbd8';
+            }, 1500);
+        }
+        
+        function animateWorkflow() {
+            if (currentStep < steps.length) {
+                const step = steps[currentStep];
+                const indicator = step.querySelector('.status-indicator');
+                
+                indicator.classList.add('active');
+                
+                setTimeout(() => {
+                    indicator.classList.remove('active');
+                    indicator.classList.add('completed');
+                    currentStep++;
+                    animateWorkflow();
+                }, 2000);
+            }
+        }
+        
+        // Add click handlers for interactive elements
+        document.addEventListener('DOMContentLoaded', function() {
+            console.log('Bank Account Verification Workflow loaded');
+        });
+    </script>
+</body>
+</html>

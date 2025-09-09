@@ -1,0 +1,199 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<bpmn2:definitions xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" 
+                   xmlns:bpmn2="http://www.omg.org/spec/BPMN/20100524/MODEL" 
+                   xmlns:bpmndi="http://www.omg.org/spec/BPMN/20100524/DI" 
+                   xmlns:dc="http://www.omg.org/spec/DD/20100524/DC" 
+                   xmlns:di="http://www.omg.org/spec/DD/20100524/DI" 
+                   xmlns:tns="http://www.jboss.org/drools" 
+                   xmlns:kie="http://www.drools.org/kie/6.0.0/BPMN2" 
+                   xmlns:kieext="http://www.jboss.org/bpmn2/extensions" 
+                   xsi:schemaLocation="http://www.omg.org/spec/BPMN/20100524/MODEL BPMN20.xsd http://www.jboss.org/drools drools.xsd http://www.drools.org/kie/6.0.0/BPMN2 KIE.xsd" 
+                   id="Definition" 
+                   targetNamespace="http://www.jboss.org/drools" 
+                   typeLanguage="http://www.java.com/javaTypes" 
+                   expressionLanguage="http://www.mvel.org/2.0">
+
+  <bpmn2:itemDefinition id="_accountVerificationRequestItem" structureRef="com.bank.account.verification.AccountVerificationRequest"/>
+  <bpmn2:itemDefinition id="_creditCheckResponseItem" structureRef="com.bank.account.verification.CreditCheckResponse"/>
+  <bpmn2:itemDefinition id="_kycResponseItem" structureRef="com.bank.account.verification.KYCResponse"/>
+  <bpmn2:itemDefinition id="_fraudCheckResponseItem" structureRef="com.bank.account.verification.FraudCheckResponse"/>
+  <bpmn2:itemDefinition id="_accountApprovalResponseItem" structureRef="com.bank.account.verification.AccountApprovalResponse"/>
+
+  <bpmn2:process id="com.bank.account.verification.AccountVerificationWorkflow" 
+                 name="Bank Account Verification Workflow" 
+                 isExecutable="true" 
+                 processType="Private">
+
+    <bpmn2:property id="accountRequest" itemSubjectRef="_accountVerificationRequestItem"/>
+    <bpmn2:property id="creditCheckResponse" itemSubjectRef="_creditCheckResponseItem"/>
+    <bpmn2:property id="kycResponse" itemSubjectRef="_kycResponseItem"/>
+    <bpmn2:property id="fraudCheckResponse" itemSubjectRef="_fraudCheckResponseItem"/>
+    <bpmn2:property id="accountApprovalResponse" itemSubjectRef="_accountApprovalResponseItem"/>
+
+    <!-- Start Event -->
+    <bpmn2:startEvent id="_1" name="Start Account Verification">
+      <bpmn2:outgoing>_1-_2</bpmn2:outgoing>
+    </bpmn2:startEvent>
+
+    <!-- Credit Check Service Task -->
+    <bpmn2:serviceTask id="_2" name="Perform Credit Check" implementation="Java" operationRef="performCreditCheck">
+      <bpmn2:incoming>_1-_2</bpmn2:incoming>
+      <bpmn2:outgoing>_2-_3</bpmn2:outgoing>
+      <bpmn2:ioSpecification>
+        <bpmn2:dataInput id="_2_TaskNameInputX" name="TaskName"/>
+        <bpmn2:dataInput id="_2_accountRequestInputX" name="accountRequest"/>
+        <bpmn2:dataOutput id="_2_creditCheckResponseOutputX" name="creditCheckResponse"/>
+        <bpmn2:inputSet>
+          <bpmn2:dataInputRefs>_2_TaskNameInputX</bpmn2:dataInputRefs>
+          <bpmn2:dataInputRefs>_2_accountRequestInputX</bpmn2:dataInputRefs>
+        </bpmn2:inputSet>
+        <bpmn2:outputSet>
+          <bpmn2:dataOutputRefs>_2_creditCheckResponseOutputX</bpmn2:dataOutputRefs>
+        </bpmn2:outputSet>
+      </bpmn2:ioSpecification>
+      <bpmn2:dataInputAssociation>
+        <bpmn2:targetRef>_2_accountRequestInputX</bpmn2:targetRef>
+        <bpmn2:assignment>
+          <bpmn2:from xsi:type="bpmn2:tFormalExpression">#{accountRequest}</bpmn2:from>
+          <bpmn2:to xsi:type="bpmn2:tFormalExpression">#{accountRequest}</bpmn2:to>
+        </bpmn2:assignment>
+      </bpmn2:dataInputAssociation>
+      <bpmn2:dataOutputAssociation>
+        <bpmn2:sourceRef>_2_creditCheckResponseOutputX</bpmn2:sourceRef>
+        <bpmn2:targetRef>creditCheckResponse</bpmn2:targetRef>
+      </bpmn2:dataOutputAssociation>
+    </bpmn2:serviceTask>
+
+    <!-- Credit Check Decision -->
+    <bpmn2:exclusiveGateway id="_3" name="Credit Check Passed?">
+      <bpmn2:incoming>_2-_3</bpmn2:incoming>
+      <bpmn2:outgoing>_3-_4</bpmn2:outgoing>
+      <bpmn2:outgoing>_3-_8</bpmn2:outgoing>
+    </bpmn2:exclusiveGateway>
+
+    <!-- KYC Verification Service Task -->
+    <bpmn2:serviceTask id="_4" name="Perform KYC Verification" implementation="Java" operationRef="performKYCVerification">
+      <bpmn2:incoming>_3-_4</bpmn2:incoming>
+      <bpmn2:outgoing>_4-_5</bpmn2:outgoing>
+      <bpmn2:ioSpecification>
+        <bpmn2:dataInput id="_4_TaskNameInputX" name="TaskName"/>
+        <bpmn2:dataInput id="_4_accountRequestInputX" name="accountRequest"/>
+        <bpmn2:dataOutput id="_4_kycResponseOutputX" name="kycResponse"/>
+        <bpmn2:inputSet>
+          <bpmn2:dataInputRefs>_4_TaskNameInputX</bpmn2:dataInputRefs>
+          <bpmn2:dataInputRefs>_4_accountRequestInputX</bpmn2:dataInputRefs>
+        </bpmn2:inputSet>
+        <bpmn2:outputSet>
+          <bpmn2:dataOutputRefs>_4_kycResponseOutputX</bpmn2:dataOutputRefs>
+        </bpmn2:outputSet>
+      </bpmn2:ioSpecification>
+      <bpmn2:dataInputAssociation>
+        <bpmn2:targetRef>_4_accountRequestInputX</bpmn2:targetRef>
+        <bpmn2:assignment>
+          <bpmn2:from xsi:type="bpmn2:tFormalExpression">#{accountRequest}</bpmn2:from>
+          <bpmn2:to xsi:type="bpmn2:tFormalExpression">#{accountRequest}</bpmn2:to>
+        </bpmn2:assignment>
+      </bpmn2:dataInputAssociation>
+      <bpmn2:dataOutputAssociation>
+        <bpmn2:sourceRef>_4_kycResponseOutputX</bpmn2:sourceRef>
+        <bpmn2:targetRef>kycResponse</bpmn2:targetRef>
+      </bpmn2:dataOutputAssociation>
+    </bpmn2:serviceTask>
+
+    <!-- KYC Verification Decision -->
+    <bpmn2:exclusiveGateway id="_5" name="KYC Verification Passed?">
+      <bpmn2:incoming>_4-_5</bpmn2:incoming>
+      <bpmn2:outgoing>_5-_6</bpmn2:outgoing>
+      <bpmn2:outgoing>_5-_8</bpmn2:outgoing>
+    </bpmn2:exclusiveGateway>
+
+    <!-- Fraud Check Service Task -->
+    <bpmn2:serviceTask id="_6" name="Perform Fraud Check" implementation="Java" operationRef="performFraudCheck">
+      <bpmn2:incoming>_5-_6</bpmn2:incoming>
+      <bpmn2:outgoing>_6-_7</bpmn2:outgoing>
+      <bpmn2:ioSpecification>
+        <bpmn2:dataInput id="_6_TaskNameInputX" name="TaskName"/>
+        <bpmn2:dataInput id="_6_accountRequestInputX" name="accountRequest"/>
+        <bpmn2:dataOutput id="_6_fraudCheckResponseOutputX" name="fraudCheckResponse"/>
+        <bpmn2:inputSet>
+          <bpmn2:dataInputRefs>_6_TaskNameInputX</bpmn2:dataInputRefs>
+          <bpmn2:dataInputRefs>_6_accountRequestInputX</bpmn2:dataInputRefs>
+        </bpmn2:inputSet>
+        <bpmn2:outputSet>
+          <bpmn2:dataOutputRefs>_6_fraudCheckResponseOutputX</bpmn2:dataOutputRefs>
+        </bpmn2:outputSet>
+      </bpmn2:ioSpecification>
+      <bpmn2:dataInputAssociation>
+        <bpmn2:targetRef>_6_accountRequestInputX</bpmn2:targetRef>
+        <bpmn2:assignment>
+          <bpmn2:from xsi:type="bpmn2:tFormalExpression">#{accountRequest}</bpmn2:from>
+          <bpmn2:to xsi:type="bpmn2:tFormalExpression">#{accountRequest}</bpmn2:to>
+        </bpmn2:assignment>
+      </bpmn2:dataInputAssociation>
+      <bpmn2:dataOutputAssociation>
+        <bpmn2:sourceRef>_6_fraudCheckResponseOutputX</bpmn2:sourceRef>
+        <bpmn2:targetRef>fraudCheckResponse</bpmn2:targetRef>
+      </bpmn2:dataOutputAssociation>
+    </bpmn2:serviceTask>
+
+    <!-- Fraud Check Decision -->
+    <bpmn2:exclusiveGateway id="_7" name="Fraud Check Passed?">
+      <bpmn2:incoming>_6-_7</bpmn2:incoming>
+      <bpmn2:outgoing>_7-_9</bpmn2:outgoing>
+      <bpmn2:outgoing>_7-_8</bpmn2:outgoing>
+    </bpmn2:exclusiveGateway>
+
+    <!-- Account Rejected End Event -->
+    <bpmn2:endEvent id="_8" name="Account Rejected">
+      <bpmn2:incoming>_3-_8</bpmn2:incoming>
+      <bpmn2:incoming>_5-_8</bpmn2:incoming>
+      <bpmn2:incoming>_7-_8</bpmn2:incoming>
+    </bpmn2:endEvent>
+
+    <!-- Account Approved End Event -->
+    <bpmn2:endEvent id="_9" name="Account Approved">
+      <bpmn2:incoming>_7-_9</bpmn2:incoming>
+    </bpmn2:endEvent>
+
+    <!-- Sequence Flows -->
+    <bpmn2:sequenceFlow id="_1-_2" sourceRef="_1" targetRef="_2"/>
+    <bpmn2:sequenceFlow id="_2-_3" sourceRef="_2" targetRef="_3"/>
+    <bpmn2:sequenceFlow id="_3-_4" sourceRef="_3" targetRef="_4" name="Credit Check Passed">
+      <bpmn2:conditionExpression xsi:type="bpmn2:tFormalExpression">#{creditCheckResponse.approved == true}</bpmn2:conditionExpression>
+    </bpmn2:sequenceFlow>
+    <bpmn2:sequenceFlow id="_3-_8" sourceRef="_3" targetRef="_8" name="Credit Check Failed">
+      <bpmn2:conditionExpression xsi:type="bpmn2:tFormalExpression">#{creditCheckResponse.approved == false}</bpmn2:conditionExpression>
+    </bpmn2:sequenceFlow>
+    <bpmn2:sequenceFlow id="_4-_5" sourceRef="_4" targetRef="_5"/>
+    <bpmn2:sequenceFlow id="_5-_6" sourceRef="_5" targetRef="_6" name="KYC Passed">
+      <bpmn2:conditionExpression xsi:type="bpmn2:tFormalExpression">#{kycResponse.verified == true}</bpmn2:conditionExpression>
+    </bpmn2:sequenceFlow>
+    <bpmn2:sequenceFlow id="_5-_8" sourceRef="_5" targetRef="_8" name="KYC Failed">
+      <bpmn2:conditionExpression xsi:type="bpmn2:tFormalExpression">#{kycResponse.verified == false}</bpmn2:conditionExpression>
+    </bpmn2:sequenceFlow>
+    <bpmn2:sequenceFlow id="_6-_7" sourceRef="_6" targetRef="_7"/>
+    <bpmn2:sequenceFlow id="_7-_9" sourceRef="_7" targetRef="_9" name="Fraud Check Passed">
+      <bpmn2:conditionExpression xsi:type="bpmn2:tFormalExpression">#{fraudCheckResponse.clean == true}</bpmn2:conditionExpression>
+    </bpmn2:sequenceFlow>
+    <bpmn2:sequenceFlow id="_7-_8" sourceRef="_7" targetRef="_8" name="Fraud Check Failed">
+      <bpmn2:conditionExpression xsi:type="bpmn2:tFormalExpression">#{fraudCheckResponse.clean == false}</bpmn2:conditionExpression>
+    </bpmn2:sequenceFlow>
+
+  </bpmn2:process>
+
+  <bpmn2:interface id="AccountVerificationService" name="AccountVerificationService">
+    <bpmn2:operation id="performCreditCheck" name="performCreditCheck">
+      <bpmn2:inMessageRef>performCreditCheckRequestMessage</bpmn2:inMessageRef>
+      <bpmn2:outMessageRef>performCreditCheckResponseMessage</bpmn2:outMessageRef>
+    </bpmn2:operation>
+    <bpmn2:operation id="performKYCVerification" name="performKYCVerification">
+      <bpmn2:inMessageRef>performKYCVerificationRequestMessage</bpmn2:inMessageRef>
+      <bpmn2:outMessageRef>performKYCVerificationResponseMessage</bpmn2:outMessageRef>
+    </bpmn2:operation>
+    <bpmn2:operation id="performFraudCheck" name="performFraudCheck">
+      <bpmn2:inMessageRef>performFraudCheckRequestMessage</bpmn2:inMessageRef>
+      <bpmn2:outMessageRef>performFraudCheckResponseMessage</bpmn2:outMessageRef>
+    </bpmn2:operation>
+  </bpmn2:interface>
+
+</bpmn2:definitions>

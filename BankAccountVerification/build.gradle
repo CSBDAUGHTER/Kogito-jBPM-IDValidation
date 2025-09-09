@@ -1,0 +1,103 @@
+plugins {
+    id 'java'
+    id 'org.springframework.boot' version '3.2.0'
+    id 'io.spring.dependency-management' version '1.1.4'
+}
+
+group = 'com.bank.account'
+version = '1.0.0-SNAPSHOT'
+sourceCompatibility = '17'
+targetCompatibility = '17'
+
+// Repositories are managed in settings.gradle
+
+dependencies {
+    // Kogito Dependencies - temporarily removed for basic build
+    // implementation 'org.kie.kogito:kogito-spring-boot-starter:1.43.0.Final'
+    // implementation 'org.kie.kogito:kogito-processes-spring-boot-starter:1.43.0.Final'
+
+    // Spring Boot Dependencies
+    implementation 'org.springframework.boot:spring-boot-starter-web'
+    implementation 'org.springframework.boot:spring-boot-starter-validation'
+    implementation 'org.springframework.boot:spring-boot-starter-actuator'
+
+    // Database (temporarily removed for basic build)
+    // implementation 'com.h2database:h2'
+    // implementation 'org.springframework.boot:spring-boot-starter-data-jpa'
+
+    // JSON Processing
+    implementation 'com.fasterxml.jackson.core:jackson-databind'
+    implementation 'com.fasterxml.jackson.datatype:jackson-datatype-jsr310'
+
+    // Test Dependencies
+    testImplementation 'org.springframework.boot:spring-boot-starter-test'
+    testImplementation 'org.junit.jupiter:junit-jupiter:5.9.3'
+    testImplementation 'org.mockito:mockito-core:5.3.1'
+    testImplementation 'org.mockito:mockito-junit-jupiter:5.3.1'
+}
+
+// Java Configuration
+java {
+    toolchain {
+        languageVersion = JavaLanguageVersion.of(17)
+    }
+}
+
+// Test Configuration
+test {
+    useJUnitPlatform()
+    testLogging {
+        events "passed", "skipped", "failed"
+        exceptionFormat "full"
+    }
+}
+
+// Compilation Configuration
+compileJava {
+    options.encoding = 'UTF-8'
+    options.compilerArgs += ['-parameters']
+}
+
+compileTestJava {
+    options.encoding = 'UTF-8'
+}
+
+// JAR Configuration
+jar {
+    enabled = true
+    archiveBaseName = 'bank-account-verification'
+    archiveVersion = version
+    manifest {
+        attributes(
+            'Main-Class': 'com.bank.account.verification.BankAccountVerificationApplication',
+            'Implementation-Title': 'Bank Account Verification Workflow',
+            'Implementation-Version': version,
+            'Implementation-Vendor': 'Bank Account Team'
+        )
+    }
+}
+
+// Boot JAR Configuration
+bootJar {
+    enabled = true
+    archiveBaseName = 'bank-account-verification'
+    archiveVersion = version
+    mainClass = 'com.bank.account.verification.BankAccountVerificationApplication'
+}
+
+// Custom Tasks
+task runDev(type: JavaExec) {
+    group = 'application'
+    description = 'Run the application in development mode'
+    classpath = sourceSets.main.runtimeClasspath
+    mainClass = 'com.bank.account.verification.BankAccountVerificationApplication'
+    args = ['--spring.profiles.active=dev']
+}
+
+task runProd(type: JavaExec) {
+    group = 'application'
+    description = 'Run the application in production mode'
+    classpath = sourceSets.main.runtimeClasspath
+    mainClass = 'com.bank.account.verification.BankAccountVerificationApplication'
+    args = ['--spring.profiles.active=prod']
+}

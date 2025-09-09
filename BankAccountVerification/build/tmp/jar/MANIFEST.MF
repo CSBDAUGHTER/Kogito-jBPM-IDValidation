@@ -1,0 +1,7 @@
+Manifest-Version: 1.0
+Main-Class: com.bank.account.verification.BankAccountVerificationApplica
+ tion
+Implementation-Title: Bank Account Verification Workflow
+Implementation-Version: 1.0.0-SNAPSHOT
+Implementation-Vendor: Bank Account Team
+
